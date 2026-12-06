@@ -1,6 +1,6 @@
-from compsoft.scene.components.light import SpotLight
-from compsoft.scene.gizmos.axes import Axis
-from compsoft.scene.scene import Scene  # adjust, only used for type hints
+from enabla.scene.components.light import SpotLight
+from enabla.scene.gizmos.axes import Axis
+from enabla.scene.scene import Scene  # adjust, only used for type hints
 from numpy.random import uniform
 from pyglm.glm import vec3
 

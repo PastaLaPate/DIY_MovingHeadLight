@@ -156,9 +156,9 @@ wheels = [
 ]
 
 [[package]]
-name = "compsoft"
+name = "enabla"
 version = "0.1.0"
-source = { git = "https://github.com/PastaLaPate/CompSoft.git#1e98eb3129c812f90424ef5feafcb7b103efdadb" }
+source = { git = "https://github.com/PastaLaPate/CompSoft.git#080d90ed1c2757c4f23f1adb2e456a2406c2fed7" }
 dependencies = [
     { name = "glfw" },
     { name = "numpy" },
@@ -700,7 +700,7 @@ version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "aiohttp" },
-    { name = "compsoft" },
+    { name = "enabla" },
     { name = "numpy" },
     { name = "pyglm" },
     { name = "pyopengl" },
@@ -709,7 +709,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "aiohttp", specifier = ">=3.12" },
-    { name = "compsoft", git = "https://github.com/PastaLaPate/CompSoft.git" },
+    { name = "enabla", git = "https://github.com/PastaLaPate/CompSoft.git" },
     { name = "numpy", specifier = ">=2.5.1" },
     { name = "pyglm", specifier = ">=2.8.3" },
     { name = "pyopengl", specifier = ">=3.1.10" },

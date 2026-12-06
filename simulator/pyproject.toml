@@ -9,7 +9,7 @@ authors = [
 requires-python = ">=3.13"
 dependencies = [
     "aiohttp>=3.12",
-    "compsoft",
+    "enabla",
     "numpy>=2.5.1",
     "pyglm>=2.8.3",
     "pyopengl>=3.1.10",
@@ -23,4 +23,4 @@ requires = ["uv_build>=0.13.3,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.uv.sources]
-compsoft = { git = "https://github.com/PastaLaPate/CompSoft.git" }
+enabla = { git = "https://github.com/PastaLaPate/CompSoft.git" }

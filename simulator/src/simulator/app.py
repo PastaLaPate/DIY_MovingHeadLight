@@ -14,14 +14,14 @@ import argparse
 import queue
 import time
 
-from compsoft.core.debug import DebugFlags
-from compsoft.core.engine import Engine
-from compsoft.graphics.materials.material import Material
-from compsoft.resources.textures import TextureRegistry
-from compsoft.scene.actor import Actor
-from compsoft.scene.components.cube import SimpleCubeComponent
-from compsoft.scene.components.light import DirectionalLight
-from compsoft.scene.gizmos.axes import Axis
+from enabla.core.debug import DebugFlags
+from enabla.core.engine import Engine
+from enabla.graphics.materials.material import Material
+from enabla.resources.textures import TextureRegistry
+from enabla.scene.actor import Actor
+from enabla.scene.components.cube import SimpleCubeComponent
+from enabla.scene.components.light import DirectionalLight
+from enabla.scene.gizmos.axes import Axis
 from glm import vec3
 from OpenGL import GL
 from OpenGL.GL import glGetString

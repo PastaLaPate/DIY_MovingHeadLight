@@ -95,11 +95,16 @@ and `loopServer()` (client cleanup, OTA events).
 ## Simulator
 
 - Setup/run: `cd simulator && uv sync && uv run simulator`.
-- Listens on UDP **6455** by default (`--port` overrides); fetches limits from
-  a device with `--config-url http://<ip>/config` or `MOVINGHEAD_CONFIG_URL`.
+- Listens on UDP **6455** by default (`--port` overrides) and serves the same
+  HTTP/WebSocket API as the firmware on port 80 (`--http-port`, falls back to
+  8080): `/`, `/config`, `/ws`, `/resetIndexCounter`, `/update`. WebSocket and
+  UDP commands share one queue, so clients see a device, not a simulator.
+- Fetches configuration from a device with `--config-url http://<ip>/config` or
+  `MOVINGHEAD_CONFIG_URL`.
 - `--heads N` changes the number of fixtures; the built-in noise animation runs
   until the first control packet arrives.
-- Protocol parsing lives in `src/simulator/protocol.py`, effects in
+- Protocol parsing lives in `src/simulator/protocol.py`, the `/config` model in
+  `device_config.py`, the HTTP/WebSocket API in `web_server.py`, effects in
   `fixture_state.py`, the UDP listener in `control_server.py`, and the renderer
   entry point in `app.py` (re-exported as `simulator:main`).
 - Tests (no GPU/display needed):

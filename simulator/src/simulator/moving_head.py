@@ -1,9 +1,9 @@
-from compsoft.graphics.materials.material import Material
-from compsoft.resources.textures import TextureRegistry
-from compsoft.scene.actor import Actor
-from compsoft.scene.components.cube import SimpleCubeComponent
-from compsoft.scene.components.cylinder import SimpleCylinderComponent
-from compsoft.scene.components.light import SpotLight
+from enabla.graphics.materials.material import Material
+from enabla.resources.textures import TextureRegistry
+from enabla.scene.actor import Actor
+from enabla.scene.components.cube import SimpleCubeComponent
+from enabla.scene.components.cylinder import SimpleCylinderComponent
+from enabla.scene.components.light import SpotLight
 from pyglm.glm import vec3
 
 
