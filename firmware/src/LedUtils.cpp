@@ -29,6 +29,14 @@ static float applyEase(float p, FadeType t) {
   }
 }
 
+int clampLedValue(int value) {
+  if (value < 0)
+    return 0;
+  if (value > LED_MAX_VALUE)
+    return LED_MAX_VALUE;
+  return value;
+}
+
 void setupLEDPWM(int redPin, int greenPin, int bluePin) {
   s_redPin = redPin;
   s_greenPin = greenPin;
@@ -60,14 +68,19 @@ void setupLEDPWM(int redPin, int greenPin, int bluePin) {
 }
 
 void setColor(int redValue, int greenValue, int blueValue) {
+  // Saturate to the canonical color domain before applying the minimum
+  // duty floors, so out-of-range commands can never overflow the PWM duty.
+  int r = clampLedValue(redValue);
+  int g = clampLedValue(greenValue);
+  int b = clampLedValue(blueValue);
 #if ESP_ARDUINO_VERSION_MAJOR >= 3
-  ledcWrite(s_redPin, max(redValue, 15));
-  ledcWrite(s_greenPin, max(greenValue, 15));
-  ledcWrite(s_bluePin, max(blueValue, 25));
+  ledcWrite(s_redPin, max(r, 15));
+  ledcWrite(s_greenPin, max(g, 15));
+  ledcWrite(s_bluePin, max(b, 25));
 #else
-  ledcWrite(RED_CHANNEL, max(redValue, 15));
-  ledcWrite(GREEN_CHANNEL, max(greenValue, 15));
-  ledcWrite(BLUE_CHANNEL, max(blueValue, 25));
+  ledcWrite(RED_CHANNEL, max(r, 15));
+  ledcWrite(GREEN_CHANNEL, max(g, 15));
+  ledcWrite(BLUE_CHANNEL, max(b, 25));
 #endif
 }
 

@@ -1,0 +1,8 @@
+[src]
+# PlatformIO injects Import()/env into this script at build time; it is not
+# statically analyzable.
+exclude = ["web/pio_web.py"]
+
+[environment]
+python = "./simulator/.venv"
+root = ["./simulator/src"]

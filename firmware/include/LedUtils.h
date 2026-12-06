@@ -1,10 +1,13 @@
+#pragma once
+
+#include <SETTINGS.h>
+
 // ***** LED PWM Channel Configuration *****
 // Channels 3-5: ESP32Servo grabs LEDC channels 0-1 first, keep clear of them
 #define RED_CHANNEL 3
 #define GREEN_CHANNEL 4
 #define BLUE_CHANNEL 5
 #define PWM_FREQ 2500
-#define PWM_RESOLUTION 8
 
 // LED Resistor calculations
 #define VIN_VOLTAGE 5
@@ -32,6 +35,9 @@ enum FadeType {
   EASE_IN_CUBIC,
   EASE_IN_QUART,
 };
+
+// Clamp a command value to the canonical 0..LED_MAX_VALUE color domain.
+int clampLedValue(int value);
 
 void setupLEDPWM(int redPin, int greenPin, int bluePin);
 void setColor(int redValue, int greenValue, int blueValue);

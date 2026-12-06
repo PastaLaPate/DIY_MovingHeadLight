@@ -1,0 +1,3 @@
+# PlatformIO injects SCons globals (Import, env) into this script at build
+# time, so static analyzers cannot resolve them. Everything else is linted.
+extend-exclude = ["web/pio_web.py"]

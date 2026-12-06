@@ -135,6 +135,18 @@ void setupServer() {
     ports["http"] = HTTP_PORT;
     ports["udp"] = UDP_PORT;
 
+    // Advertise the canonical value domains so controllers don't hard-code
+    // 0-180 / 0-255 and can normalize to 0..1 using these limits.
+    JsonObject limits = doc["limits"].to<JsonObject>();
+    JsonObject servo = limits["servo"].to<JsonObject>();
+    servo["min_angle"] = SERVO_MIN_ANGLE;
+    servo["max_angle"] = SERVO_MAX_ANGLE;
+    servo["min_pulse_us"] = SERVO_MIN_PULSE_US;
+    servo["max_pulse_us"] = SERVO_MAX_PULSE_US;
+
+    JsonObject led = limits["led"].to<JsonObject>();
+    led["max_value"] = LED_MAX_VALUE;
+
     JsonObject pins = doc["pins"].to<JsonObject>();
     pins["top_servo"] = TOP_SERVO_PIN;
     pins["base_servo"] = BASE_SERVO_PIN;

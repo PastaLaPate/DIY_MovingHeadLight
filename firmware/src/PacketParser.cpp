@@ -33,6 +33,9 @@ Fade:
 
 */
 
+// Ranges come from SETTINGS.h (SERVO_MIN/MAX_ANGLE, LED_MAX_VALUE); every
+// parsed value is clamped to those canonical domains.
+
 // ---- Parsing (pure, no side effects) ----
 
 static bool isDigits(const String &s) {
@@ -44,6 +47,8 @@ static bool isDigits(const String &s) {
   }
   return true;
 }
+
+static int clampDuration(int ms) { return ms < 0 ? 0 : ms; }
 
 bool parsePacket(const String &dataIn, Command &cmd) {
   cmd = Command();
@@ -83,33 +88,36 @@ bool parsePacket(const String &dataIn, Command &cmd) {
     String key = token.substring(0, eq);
     int value = token.substring(eq + 1).toInt();
 
+    // Saturate to the canonical domains from SETTINGS.h at the boundary:
+    // out-of-range commands become valid state instead of reaching the
+    // hardware unchecked.
     if (key == "bS") {
       cmd.hasBaseServo = true;
-      cmd.baseServoAngle = value;
+      cmd.baseServoAngle = clampServoAngle(value);
     } else if (key == "tS") {
       cmd.hasTopServo = true;
-      cmd.topServoAngle = value;
+      cmd.topServoAngle = clampServoAngle(value);
     } else if (key == "r") {
       cmd.hasRed = true;
-      cmd.red = value;
+      cmd.red = clampLedValue(value);
     } else if (key == "g") {
       cmd.hasGreen = true;
-      cmd.green = value;
+      cmd.green = clampLedValue(value);
     } else if (key == "b") {
       cmd.hasBlue = true;
-      cmd.blue = value;
+      cmd.blue = clampLedValue(value);
     } else if (key == "fl") {
       cmd.ledAction = LED_FLICKER;
-      cmd.flickerMs = value;
+      cmd.flickerMs = clampDuration(value);
     } else if (key == "fa") {
       cmd.ledAction = LED_FADE;
-      cmd.fadeMs = value;
+      cmd.fadeMs = clampDuration(value);
     } else if (key == "fr") {
-      cmd.fadeFrom[0] = value;
+      cmd.fadeFrom[0] = clampLedValue(value);
     } else if (key == "fg") {
-      cmd.fadeFrom[1] = value;
+      cmd.fadeFrom[1] = clampLedValue(value);
     } else if (key == "fb") {
-      cmd.fadeFrom[2] = value;
+      cmd.fadeFrom[2] = clampLedValue(value);
     }
   }
 
