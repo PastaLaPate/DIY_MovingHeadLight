@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
+    "aiohttp>=3.12",
     "compsoft",
     "numpy>=2.5.1",
     "pyglm>=2.8.3",

@@ -27,8 +27,10 @@ from OpenGL import GL
 from OpenGL.GL import glGetString
 
 from simulator.control_server import UDP_PORT, ControlServer
+from simulator.device_config import DeviceConfig, Pins, fetch_device_config
 from simulator.fixture_state import FixtureState
 from simulator.moving_head_line import MovingHeadLine
+from simulator.web_server import SimulatorWebServer
 
 
 def main() -> None:
@@ -47,6 +49,12 @@ def main() -> None:
             "http://movinghead.local/config (or set MOVINGHEAD_CONFIG_URL). "
             "Falls back to built-in defaults."
         ),
+    )
+    parser.add_argument(
+        "--http-port",
+        type=int,
+        default=80,
+        help="HTTP/WebSocket port to listen on (default: 80, the firmware port)",
     )
     parser.add_argument(
         "--heads", type=int, default=3, help="number of fixtures in the line (default: 3)"
@@ -84,8 +92,22 @@ def main() -> None:
     moving_head_line.set_base_rot_all(90)
     moving_head_line.set_head_rot_all(90)
 
-    server = ControlServer(udp_port=args.port, config_url=args.config_url)
+    device_config = fetch_device_config(args.config_url) if args.config_url else None
+    server = ControlServer(udp_port=args.port, config=device_config)
     server.start()
+
+    config = DeviceConfig(
+        http_port=args.http_port,
+        udp_port=args.port,
+        limits=server.limits,
+        pins=Pins.from_config(device_config),
+    )
+    web_server = SimulatorWebServer(config, server.dispatch, port=args.http_port)
+    bound_port = web_server.start()
+    if bound_port is not None:
+        config.http_port = bound_port  # /config must advertise the real port
+        print(f"Control API: http://127.0.0.1:{bound_port}/  ws://127.0.0.1:{bound_port}/ws")
+
     fixture = FixtureState(server.limits)
 
     def tick(t: float, dt: float) -> None:

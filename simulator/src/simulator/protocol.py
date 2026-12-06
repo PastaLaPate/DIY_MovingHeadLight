@@ -13,6 +13,8 @@ from dataclasses import dataclass
 
 DEFAULT_SERVO_MIN_ANGLE = 0.0
 DEFAULT_SERVO_MAX_ANGLE = 180.0
+DEFAULT_SERVO_MIN_PULSE_US = 500
+DEFAULT_SERVO_MAX_PULSE_US = 2500
 DEFAULT_LED_MAX_VALUE = 255
 
 
@@ -23,16 +25,20 @@ class Limits:
     servo_min_angle: float = DEFAULT_SERVO_MIN_ANGLE
     servo_max_angle: float = DEFAULT_SERVO_MAX_ANGLE
     led_max_value: int = DEFAULT_LED_MAX_VALUE
+    servo_min_pulse_us: int = DEFAULT_SERVO_MIN_PULSE_US
+    servo_max_pulse_us: int = DEFAULT_SERVO_MAX_PULSE_US
 
     @classmethod
-    def from_config(cls, config: dict) -> Limits:
-        limits = config.get("limits") or {}
+    def from_config(cls, config: dict | None) -> Limits:
+        limits = (config or {}).get("limits") or {}
         servo = limits.get("servo") or {}
         led = limits.get("led") or {}
         return cls(
             servo_min_angle=float(servo.get("min_angle", DEFAULT_SERVO_MIN_ANGLE)),
             servo_max_angle=float(servo.get("max_angle", DEFAULT_SERVO_MAX_ANGLE)),
             led_max_value=int(led.get("max_value", DEFAULT_LED_MAX_VALUE)),
+            servo_min_pulse_us=int(servo.get("min_pulse_us", DEFAULT_SERVO_MIN_PULSE_US)),
+            servo_max_pulse_us=int(servo.get("max_pulse_us", DEFAULT_SERVO_MAX_PULSE_US)),
         )
 
 
