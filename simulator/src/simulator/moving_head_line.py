@@ -6,6 +6,7 @@ from pyglm.glm import vec3
 
 from simulator.moving_head import MovingHead
 from simulator.noise import smooth_noise
+from simulator.protocol import clamp
 
 _AXIS_VECTORS = {
     Axis.X: vec3(1, 0, 0),
@@ -57,11 +58,10 @@ class MovingHeadLine:
         for head, (base_seed, head_seed) in zip(self.heads, self._seeds):
             head.set_base_rot(smooth_noise(ts, base_seed) * self.amplitude)
             head.set_head_rot(smooth_noise(ts, head_seed) * self.amplitude)
+        # smooth_noise() can reach +/-1; keep the demo colors in 0..1.
         self.set_color_all(
             vec3(
-                smooth_noise(ts, 1) * 0.5 + 1,
-                smooth_noise(ts, 2) * 0.5 + 1,
-                smooth_noise(ts, 3) * 0.5 + 1,
+                *(clamp(smooth_noise(ts, seed) * 0.5 + 0.5, 0.0, 1.0) for seed in (1, 2, 3))
             )
         )
 

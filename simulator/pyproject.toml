@@ -1,14 +1,17 @@
 [project]
 name = "simulator"
-version = "0.1.0"
-description = "Add your description here"
+version = "0.2.0"
+description = "3D simulator for the DIY moving head light firmware"
 readme = "README.md"
 authors = [
     { name = "PastaLaPate", email = "pastalapate@proton.me" }
 ]
-requires-python = ">=3.14"
+requires-python = ">=3.13"
 dependencies = [
     "compsoft",
+    "numpy>=2.5.1",
+    "pyglm>=2.8.3",
+    "pyopengl>=3.1.10",
 ]
 
 [project.scripts]

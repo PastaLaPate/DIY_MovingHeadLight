@@ -1,5 +1,14 @@
+"""Simulated fixture state: servo targets and the firmware's LED effects."""
+
+from __future__ import annotations
+
 import math
 import time
+
+from simulator.protocol import Limits, Packet, clamp
+
+SMOOTH_SPEED = 360.0  # deg/s; the visual stand-in for the servo's slew rate
+FLICKER_HALF_PERIOD_MS = 25  # firmware toggles every 25 ms
 
 
 def _now_ms() -> float:
@@ -7,86 +16,102 @@ def _now_ms() -> float:
 
 
 def approach(cur: float, tgt: float, max_delta: float) -> float:
-    d = tgt - cur
-    if abs(d) <= max_delta:
+    diff = tgt - cur
+    if abs(diff) <= max_delta:
         return tgt
-    return cur + math.copysign(max_delta, d)
-
-
-SMOOTH_SPEED = 360.0  # dg/s
+    return cur + math.copysign(max_delta, diff)
 
 
 class FixtureState:
-    """Smoothed servo angles + LED flicker/fade, ported from the pygame sim."""
-
-    def __init__(self):
+    def __init__(self, limits: Limits | None = None):
+        self.limits = limits or Limits()
         self.base_current = self.base_target = 90.0
         self.head_current = self.head_target = 90.0
-        self.led_color = (1.0, 1.0, 1.0)
+        self.led_color = (0.0, 0.0, 0.0)
+
+        self.flicker_active = False
         self.flicker_end = 0.0
-        self.flicker_color = (1.0, 1.0, 1.0)
+        self.flicker_color = (0.0, 0.0, 0.0)
+
         self.fade_active = False
-        self.fade_start_color = (1.0, 1.0, 1.0)
-        self.fade_end_color = (1.0, 1.0, 1.0)
+        self.fade_start_color = (0.0, 0.0, 0.0)
+        self.fade_end_color = (0.0, 0.0, 0.0)
         self.fade_start = 0.0
         self.fade_duration = 0
 
-    def apply(self, cmd: dict):
-        if "servo" in cmd:
-            items = cmd["servo"] if isinstance(cmd["servo"], list) else [cmd]
-            for item in items:
-                name, ang = item.get("servo"), item.get("angle")
-                if ang is None:
-                    continue
-                if name == "base":
-                    self.base_target = float(ang)
-                elif name == "top":
-                    self.head_target = float(ang)
+    def _normalize(self, rgb: tuple[int, int, int]) -> tuple[float, float, float]:
+        maximum = max(1, self.limits.led_max_value)
+        return (
+            clamp(rgb[0] / maximum, 0.0, 1.0),
+            clamp(rgb[1] / maximum, 0.0, 1.0),
+            clamp(rgb[2] / maximum, 0.0, 1.0),
+        )
 
-        led = cmd.get("led")
-        if isinstance(led, dict):
-            r, g, b = (led.get(c, 0) / 255.0 for c in "rgb")
-            now = _now_ms()
-            if "flicker" in cmd:
-                self.flicker_end = now + int(cmd["flicker"])
-                self.flicker_color = (r, g, b)
-                self.fade_active = False
-            elif "fade" in cmd:
-                fr, fg, fb = self.led_color
-                src = cmd.get("from")
-                if isinstance(src, dict):
-                    fr = src.get("r", fr * 255) / 255.0
-                    fg = src.get("g", fg * 255) / 255.0
-                    fb = src.get("b", fb * 255) / 255.0
-                self.fade_active = True
-                self.fade_start_color = (fr, fg, fb)
-                self.fade_end_color = (r, g, b)
-                self.fade_start = now
-                self.fade_duration = int(cmd["fade"])
-                self.flicker_end = 0.0
-            else:
-                self.led_color = (r, g, b)
-                self.flicker_end = 0.0
-                self.fade_active = False
+    def apply(self, packet: Packet) -> None:
+        for servo in packet.servos:
+            if servo.name == "base":
+                self.base_target = servo.angle
+            elif servo.name == "top":
+                self.head_target = servo.angle
 
-    def update(self, dt: float):
-        """Advance servos and compute this frame's colour. Returns (base, head, (r,g,b))."""
+        led = packet.led
+        if led is None:
+            return
+
+        target = self._normalize((led.red, led.green, led.blue))
+        now = _now_ms()
+
+        if led.action == "flicker":
+            self.flicker_active = True
+            self.flicker_end = now + led.duration_ms
+            self.flicker_color = target
+            self.fade_active = False
+        elif led.action == "fade":
+            # The firmware's fade source defaults to black, not the current
+            # color; fr/fg/fb provide an explicit starting point.
+            self.fade_start_color = self._normalize(led.from_color)
+            self.fade_end_color = target
+            self.fade_start = now
+            self.fade_duration = led.duration_ms
+            self.fade_active = True
+            self.flicker_active = False
+        else:
+            self.led_color = target
+            self.flicker_active = False
+            self.fade_active = False
+
+    def update(self, dt: float) -> tuple[float, float, tuple[float, float, float]]:
+        """Advance the fixture; return (base, head, (r, g, b)) in 0..1 color."""
         step = SMOOTH_SPEED * dt
         self.base_current = approach(self.base_current, self.base_target, step)
         self.head_current = approach(self.head_current, self.head_target, step)
 
         now = _now_ms()
         color = self.led_color
-        if now < self.flicker_end:
-            color = self.flicker_color if int(now // 50) % 2 == 0 else (0.0, 0.0, 0.0)
+
+        if self.flicker_active:
+            if now < self.flicker_end:
+                on = int(now // FLICKER_HALF_PERIOD_MS) % 2 == 0
+                color = self.flicker_color if on else (0.0, 0.0, 0.0)
+            else:
+                # A finished flicker leaves the LED dark (as in the firmware).
+                color = (0.0, 0.0, 0.0)
+                self.led_color = color
+                self.flicker_active = False
         elif self.fade_active:
-            t = now - self.fade_start
-            if t >= self.fade_duration:
+            elapsed = now - self.fade_start
+            if elapsed >= self.fade_duration:
                 color = self.fade_end_color
+                self.led_color = color
                 self.fade_active = False
             else:
-                f = (t / self.fade_duration) ** 4 if self.fade_duration > 0 else 1.0
-                sc, ec = self.fade_start_color, self.fade_end_color
-                color = tuple(sc[i] + (ec[i] - sc[i]) * f for i in range(3))
-        self.led_color = color
+                progress = elapsed / self.fade_duration if self.fade_duration > 0 else 1.0
+                eased = progress**4  # EASE_IN_QUART, as used for command fades
+                start, end = self.fade_start_color, self.fade_end_color
+                color = (
+                    start[0] + (end[0] - start[0]) * eased,
+                    start[1] + (end[1] - start[1]) * eased,
+                    start[2] + (end[2] - start[2]) * eased,
+                )
+
         return self.base_current, self.head_current, color

@@ -1,4 +1,5 @@
-from simulator.__main__ import main
+"""Moving head light simulator package."""
 
-if __name__ == "__main__":
-    main()
+from simulator.app import main
+
+__all__ = ["main"]
